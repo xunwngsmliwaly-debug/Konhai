@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>ประกาศหาคนหาย</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ประกาศหาคนหาย</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family: 'Prompt', sans-serif;
+    background:#0f0f0f;
+    color:#fff;
+}
+
+/* ฟอร์ม */
+.container {
+    padding:15px;
+}
+
+h1 {
+    text-align:center;
+    color:#ff2e2e;
+}
+
+input {
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:10px;
+    background:#1f1f1f;
+    color:#fff;
+}
+
+button {
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#ff2e2e;
+    color:#fff;
+    font-size:16px;
+    margin-top:10px;
+}
+
+/* หน้าแสดงผล */
+#resultPage {
+    display:none;
+    padding:10px;
+}
+
+.news-box {
+    background:#111;
+    border-radius:15px;
+    padding:15px;
+    box-shadow:0 0 20px rgba(255,0,0,0.5);
+}
+
+/* แถบข่าว */
+.breaking {
+    background:#ff0000;
+    text-align:center;
+    padding:6px;
+    font-weight:bold;
+    border-radius:8px;
+    margin-bottom:10px;
+}
+
+/* หัวข้อ */
+.title {
+    text-align:center;
+    font-size:22px;
+    color:#ff2e2e;
+    font-weight:bold;
+    margin-bottom:5px;
+}
+
+/* วันที่ */
+.date {
+    text-align:center;
+    font-size:13px;
+    color:#aaa;
+    margin-bottom:10px;
+}
+
+/* ข้อมูล */
+.highlight {
+    color:#ffd700;
+    font-weight:bold;
+}
+
+/* รูป */
+.img-box {
+    position:relative;
+    border:4px solid red;
+    border-radius:12px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+.img-box img {
+    width:100%;
+    display:block;
+}
+
+.watermark {
+    position:absolute;
+    bottom:10px;
+    right:10px;
+    color:rgba(255,255,255,0.6);
+    font-size:14px;
+}
+
+/* ปุ่มเซฟ */
+.save-btn {
+    margin-top:10px;
+    background:#00c853;
+}
+</style>
+</head>
+
+<body>
+
+<!-- หน้า 1 -->
+<div class="container" id="formPage">
+    <h1>📢 เเจ้งหาคนหาย</h1>
+
+    <input type="text" id="name" placeholder="ชื่อ-นามสกุล" required>
+    <input type="text" id="address" placeholder="ที่อยู่" required>
+    <input type="text" id="phone" placeholder="เบอร์โทร" required>
+    <input type="text" id="line" placeholder="ไลน์" required>
+    <input type="file" id="image" accept="image/*" required>
+
+    <button onclick="submitForm()">ยืนยัน</button>
+</div>
+
+<!-- หน้า 2 -->
+<div id="resultPage">
+    <div class="news-box" id="capture">
+
+        <div class="breaking">🚨 ข่าวด่วน</div>
+
+        <div class="title">ประกาศหาคนหาย</div>
+        <div class="date" id="date"></div>
+
+        <p><span class="highlight">ชื่อ:</span> <span id="r_name"></span></p>
+        <p><span class="highlight">ที่อยู่:</span> <span id="r_address"></span></p>
+        <p><span class="highlight">เบอร์:</span> <span id="r_phone"></span></p>
+        <p><span class="highlight">ไลน์:</span> <span id="r_line"></span></p>
+
+        <div class="img-box">
+            <img id="r_img">
+            <div class="watermark">ไม่มีไม่หนีไม่จ่าย</div>
+        </div>
+
+    </div>
+
+    <button class="save-btn" onclick="saveImage()">📥 บันทึกภาพ</button>
+</div>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script>
+function submitForm() {
+
+    let file = document.getElementById("image").files[0];
+
+    if(!file){
+        alert("กรุณาใส่รูปภาพ");
+        return;
+    }
+
+    // ✅ FIX: ใช้ getElementById ทุกตัว
+    document.getElementById("r_name").innerText = document.getElementById("name").value;
+    document.getElementById("r_address").innerText = document.getElementById("address").value;
+    document.getElementById("r_phone").innerText = document.getElementById("phone").value;
+    document.getElementById("r_line").innerText = document.getElementById("line").value;
+
+    // วันที่อัตโนมัติ
+    let today = new Date();
+    document.getElementById("date").innerText =
+        "วันที่ " + today.toLocaleDateString("th-TH");
+
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById("r_img").src = e.target.result;
+    }
+    reader.readAsDataURL(file);
+
+    document.getElementById("formPage").style.display = "none";
+    document.getElementById("resultPage").style.display = "block";
+}
+
+function saveImage() {
+    html2canvas(document.getElementById("capture"), {scale:2}).then(canvas => {
+        let link = document.createElement("a");
+        link.download = "missing-news.png";
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+}
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
